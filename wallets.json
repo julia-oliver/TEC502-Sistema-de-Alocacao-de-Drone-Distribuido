@@ -1,0 +1,38 @@
+{
+  "brokers": {
+    "broker-1": {
+      "address": "0xab1E0a8F39cdC730FD05CeC35eb47E98E829A9E0",
+      "private_key": "0x4ab52e1fb95cd1aa86f163dfbd410f0bee694fb7e1847339437e4dd0ce639cb6"
+    },
+    "broker-2": {
+      "address": "0xfc8D75515f33049aE4B2c82505674dE58aeDf72d",
+      "private_key": "0x30c10077c153bf4c5275c2aeb5880db3b85bfdf3f315730a1d0341b82d577378"
+    },
+    "broker-3": {
+      "address": "0xfeB96746cF6252702dD73cFB2ce02bfe2E586Af5",
+      "private_key": "0x4068780238c73ed9a7f911ab9e4b6eca0fa4bf67b57af54703e1c3474a607dab"
+    },
+    "broker-4": {
+      "address": "0x1168C969894FedF9fE66a1F177634fd076a1787C",
+      "private_key": "0xb590520c188884f1f6dcd90946aa0453fd8d57d48cca481ec2bdc6867a425d5b"
+    }
+  },
+  "clients": {
+    "client-1": {
+      "address": "0x33Fecb2A5213611aCD7b8B4F5ca90B27b8B3BbCc",
+      "private_key": "0x886f57e07c3a11b73ccddda5249e63664e5c942646638be11994dc4fdcb1f362"
+    },
+    "client-2": {
+      "address": "0xB5AFDd94d3b4A9afbBf870f4610DD0E0A021e76d",
+      "private_key": "0xdfcdfafd2ee3479d8c41c437b497ec9af1a7eb2a9a3d498c6198bb2be35c1090"
+    },
+    "client-3": {
+      "address": "0x73be05CA640B15d47eBc680a546279ec9A8fE2B9",
+      "private_key": "0x395831cfe86b7d82c00e5162d72d7f6cb1038dcd68b54ee9fdc7dfc2089a56eb"
+    },
+    "client-4": {
+      "address": "0x1F95CA734317FEFbfb00E4dE6E49493285922494",
+      "private_key": "0x5a4825ad006d443b0c9a20f2b8f882af285dfa2adf309366a78fdba60331894a"
+    }
+  }
+}

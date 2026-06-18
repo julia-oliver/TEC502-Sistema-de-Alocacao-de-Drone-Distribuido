@@ -1,0 +1,2 @@
+# broker.py importa web3_client.py, que usa a biblioteca web3
+web3==6.20.3

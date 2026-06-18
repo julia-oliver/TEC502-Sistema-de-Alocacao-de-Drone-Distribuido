@@ -1,0 +1,3 @@
+# client.py usa apenas biblioteca padrão do Python
+# socket, json, threading, logging, argparse, random, time
+# — nenhuma dependência externa necessária

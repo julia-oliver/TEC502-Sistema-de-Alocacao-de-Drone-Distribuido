@@ -1,0 +1,410 @@
+# =============================================================================
+# Docker Compose — Sistema de Drones Distribuído + Rede Besu QBFT (4 validadores)
+#
+# UM ÚNICO ARQUIVO, idêntico nas 4 máquinas. Em cada máquina física você só
+# sobe o subconjunto de serviços que pertence a ela, por exemplo:
+#
+#   Máquina 1:  docker compose up -d besu-broker-1 broker-1 client-1
+#   Máquina 2:  docker compose up -d besu-broker-2 broker-2 client-2
+#   Máquina 3:  docker compose up -d besu-broker-3 broker-3 client-3
+#   Máquina 4:  docker compose up -d besu-broker-4 broker-4 client-4
+#
+# =============================================================================
+
+x-common: &common
+  PYTHONUNBUFFERED: "1"
+  CHAIN_ID: "1337"
+
+services:
+
+  # ── Rede Besu QBFT (4 validadores — um por broker/máquina) ────────────────
+
+  besu-broker-1:
+    image: hyperledger/besu:latest
+    container_name: besu-broker-1
+    network_mode: "host"
+    volumes:
+      - ./qbft-network/genesis.json:/besu/genesis.json:ro
+      - ./qbft-network/keys/broker-1/key:/besu/key:ro
+      - besu-data-1:/besu/data
+    command: >
+      --genesis-file=/besu/genesis.json
+      --data-path=/besu/data
+      --node-private-key-file=/besu/key
+      --p2p-host=0.0.0.0
+      --p2p-port=30303
+      --discovery-enabled=true
+      --rpc-http-enabled=true
+      --rpc-http-host=127.0.0.1
+      --rpc-http-port=8545
+      --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,WEB3,ADMIN
+      --host-allowlist=*
+      --min-gas-price=0
+    restart: unless-stopped
+
+  besu-broker-2:
+    image: hyperledger/besu:latest
+    container_name: besu-broker-2
+    network_mode: "host"
+    volumes:
+      - ./qbft-network/genesis.json:/besu/genesis.json:ro
+      - ./qbft-network/keys/broker-2/key:/besu/key:ro
+      - besu-data-2:/besu/data
+    command: >
+      --genesis-file=/besu/genesis.json
+      --data-path=/besu/data
+      --node-private-key-file=/besu/key
+      --p2p-host=0.0.0.0
+      --p2p-port=30304
+      --discovery-enabled=true
+      --rpc-http-enabled=true
+      --rpc-http-host=127.0.0.1
+      --rpc-http-port=8546
+      --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,WEB3,ADMIN
+      --host-allowlist=*
+      --min-gas-price=0
+    restart: unless-stopped
+
+  besu-broker-3:
+    image: hyperledger/besu:latest
+    container_name: besu-broker-3
+    network_mode: "host"
+    volumes:
+      - ./qbft-network/genesis.json:/besu/genesis.json:ro
+      - ./qbft-network/keys/broker-3/key:/besu/key:ro
+      - besu-data-3:/besu/data
+    command: >
+      --genesis-file=/besu/genesis.json
+      --data-path=/besu/data
+      --node-private-key-file=/besu/key
+      --p2p-host=0.0.0.0
+      --p2p-port=30305
+      --discovery-enabled=true
+      --rpc-http-enabled=true
+      --rpc-http-host=127.0.0.1
+      --rpc-http-port=8547
+      --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,WEB3,ADMIN
+      --host-allowlist=*
+      --min-gas-price=0
+    restart: unless-stopped
+
+  besu-broker-4:
+    image: hyperledger/besu:latest
+    container_name: besu-broker-4
+    network_mode: "host"
+    volumes:
+      - ./qbft-network/genesis.json:/besu/genesis.json:ro
+      - ./qbft-network/keys/broker-4/key:/besu/key:ro
+      - besu-data-4:/besu/data
+    command: >
+      --genesis-file=/besu/genesis.json
+      --data-path=/besu/data
+      --node-private-key-file=/besu/key
+      --p2p-host=0.0.0.0
+      --p2p-port=30306
+      --discovery-enabled=true
+      --rpc-http-enabled=true
+      --rpc-http-host=127.0.0.1
+      --rpc-http-port=8548
+      --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,WEB3,ADMIN
+      --host-allowlist=*
+      --min-gas-price=0
+    restart: unless-stopped
+
+  broker-1:
+    build: { context: ./broker, dockerfile: Dockerfile }
+    image: drones/broker:latest
+    container_name: broker-1
+    command: "python broker.py --id broker-1 --tport 6011 --rport 7001"
+    volumes:
+      - ./qbft-network/keys/broker-1/key.pub:/besu/key.pub:ro
+    environment:
+      <<: *common
+      LEDGER_URL: "http://127.0.0.1:8545"
+      BROKER_CARTEIRA: "0xab1E0a8F39cdC730FD05CeC35eb47E98E829A9E0"
+      BROKER_PRIVKEY:  "0x4ab52e1fb95cd1aa86f163dfbd410f0bee694fb7e1847339437e4dd0ce639cb6"
+      BESU_PUBKEY_FILE: "/besu/key.pub"
+      BESU_P2P_PORT: "30303"
+    network_mode: "host"
+    depends_on: [besu-broker-1]
+    restart: unless-stopped
+    tty: true
+
+  broker-2:
+    build: { context: ./broker, dockerfile: Dockerfile }
+    image: drones/broker:latest
+    container_name: broker-2
+    command: "python broker.py --id broker-2 --tport 6012 --rport 7002"
+    volumes:
+      - ./qbft-network/keys/broker-2/key.pub:/besu/key.pub:ro
+    environment:
+      <<: *common
+      LEDGER_URL: "http://127.0.0.1:8546"
+      BROKER_CARTEIRA: "0xfc8D75515f33049aE4B2c82505674dE58aeDf72d"
+      BROKER_PRIVKEY:  "0x30c10077c153bf4c5275c2aeb5880db3b85bfdf3f315730a1d0341b82d577378"
+      BESU_PUBKEY_FILE: "/besu/key.pub"
+      BESU_P2P_PORT: "30304"
+    network_mode: "host"
+    depends_on: [besu-broker-2]
+    restart: unless-stopped
+    tty: true
+
+  broker-3:
+    build: { context: ./broker, dockerfile: Dockerfile }
+    image: drones/broker:latest
+    container_name: broker-3
+    command: "python broker.py --id broker-3 --tport 6013 --rport 7003"
+    volumes:
+      - ./qbft-network/keys/broker-3/key.pub:/besu/key.pub:ro
+    environment:
+      <<: *common
+      LEDGER_URL: "http://127.0.0.1:8547"
+      BROKER_CARTEIRA: "0xfeB96746cF6252702dD73cFB2ce02bfe2E586Af5"
+      BROKER_PRIVKEY:  "0x4068780238c73ed9a7f911ab9e4b6eca0fa4bf67b57af54703e1c3474a607dab"
+      BESU_PUBKEY_FILE: "/besu/key.pub"
+      BESU_P2P_PORT: "30305"
+    network_mode: "host"
+    depends_on: [besu-broker-3]
+    restart: unless-stopped
+    tty: true
+
+  broker-4:
+    build: { context: ./broker, dockerfile: Dockerfile }
+    image: drones/broker:latest
+    container_name: broker-4
+    command: "python broker.py --id broker-4 --tport 6014 --rport 7004"
+    volumes:
+      - ./qbft-network/keys/broker-4/key.pub:/besu/key.pub:ro
+    environment:
+      <<: *common
+      LEDGER_URL: "http://127.0.0.1:8548"
+      BROKER_CARTEIRA: "0x1168C969894FedF9fE66a1F177634fd076a1787C"
+      BROKER_PRIVKEY:  "0xb590520c188884f1f6dcd90946aa0453fd8d57d48cca481ec2bdc6867a425d5b"
+      BESU_PUBKEY_FILE: "/besu/key.pub"
+      BESU_P2P_PORT: "30306"
+    network_mode: "host"
+    depends_on: [besu-broker-4]
+    restart: unless-stopped
+    tty: true
+
+  # ── Clientes (companhias — cada um com sua própria carteira/chave) ────────
+
+  client-1:
+    build: { context: ./client, dockerfile: Dockerfile }
+    container_name: client-1
+    command: >
+      python client.py --id client-1
+      --carteira 0x33Fecb2A5213611aCD7b8B4F5ca90B27b8B3BbCc
+      --privkey 0x886f57e07c3a11b73ccddda5249e63664e5c942646638be11994dc4fdcb1f362
+      --broker-carteira 0xab1E0a8F39cdC730FD05CeC35eb47E98E829A9E0
+      --ledger-url http://127.0.0.1:8545
+      --broker broker-1
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-1, broker-1]
+    restart: unless-stopped
+    tty: true
+
+  client-2:
+    build: { context: ./client, dockerfile: Dockerfile }
+    container_name: client-2
+    command: >
+      python client.py --id client-2
+      --carteira 0xB5AFDd94d3b4A9afbBf870f4610DD0E0A021e76d
+      --privkey 0xdfcdfafd2ee3479d8c41c437b497ec9af1a7eb2a9a3d498c6198bb2be35c1090
+      --broker-carteira 0xfc8D75515f33049aE4B2c82505674dE58aeDf72d
+      --ledger-url http://127.0.0.1:8546
+      --broker broker-2
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-2, broker-2]
+    restart: unless-stopped
+    tty: true
+
+  client-3:
+    build: { context: ./client, dockerfile: Dockerfile }
+    container_name: client-3
+    command: >
+      python client.py --id client-3
+      --carteira 0x73be05CA640B15d47eBc680a546279ec9A8fE2B9
+      --privkey 0x395831cfe86b7d82c00e5162d72d7f6cb1038dcd68b54ee9fdc7dfc2089a56eb
+      --broker-carteira 0xfeB96746cF6252702dD73cFB2ce02bfe2E586Af5
+      --ledger-url http://127.0.0.1:8547
+      --broker broker-3
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-3, broker-3]
+    restart: unless-stopped
+    tty: true
+
+  client-4:
+    build: { context: ./client, dockerfile: Dockerfile }
+    container_name: client-4
+    command: >
+      python client.py --id client-4
+      --carteira 0x1F95CA734317FEFbfb00E4dE6E49493285922494
+      --privkey 0x5a4825ad006d443b0c9a20f2b8f882af285dfa2adf309366a78fdba60331894a
+      --broker-carteira 0x1168C969894FedF9fE66a1F177634fd076a1787C
+      --ledger-url http://127.0.0.1:8548
+      --broker broker-4
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-4, broker-4]
+    restart: unless-stopped
+    tty: true
+
+  # docker compose run --rm -it client-1-manual
+  client-1-manual:
+    build: { context: ./client, dockerfile: Dockerfile }
+    command: >
+      python client.py --id client-1
+      --carteira 0x33Fecb2A5213611aCD7b8B4F5ca90B27b8B3BbCc
+      --privkey 0x886f57e07c3a11b73ccddda5249e63664e5c942646638be11994dc4fdcb1f362
+      --broker-carteira 0xab1E0a8F39cdC730FD05CeC35eb47E98E829A9E0
+      --ledger-url http://127.0.0.1:8545
+      --broker broker-1
+      --manual
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-1, broker-1]
+    stdin_open: true
+    tty: true
+
+  client-2-manual:
+    build: { context: ./client, dockerfile: Dockerfile }
+    command: >
+      python client.py --id client-2
+      --carteira 0xB5AFDd94d3b4A9afbBf870f4610DD0E0A021e76d
+      --privkey 0xdfcdfafd2ee3479d8c41c437b497ec9af1a7eb2a9a3d498c6198bb2be35c1090
+      --broker-carteira 0xfc8D75515f33049aE4B2c82505674dE58aeDf72d
+      --ledger-url http://127.0.0.1:8546
+      --broker broker-2
+      --manual
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-2, broker-2]
+    stdin_open: true
+    tty: true
+
+  client-3-manual:
+    build: { context: ./client, dockerfile: Dockerfile }
+    command: >
+      python client.py --id client-3
+      --carteira 0x73be05CA640B15d47eBc680a546279ec9A8fE2B9
+      --privkey 0x395831cfe86b7d82c00e5162d72d7f6cb1038dcd68b54ee9fdc7dfc2089a56eb
+      --broker-carteira 0xfeB96746cF6252702dD73cFB2ce02bfe2E586Af5
+      --ledger-url http://127.0.0.1:8547
+      --broker broker-3
+      --manual
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-3, broker-3]
+    stdin_open: true
+    tty: true
+
+  client-4-manual:
+    build: { context: ./client, dockerfile: Dockerfile }
+    command: >
+      python client.py --id client-4
+      --carteira 0x1F95CA734317FEFbfb00E4dE6E49493285922494
+      --privkey 0x5a4825ad006d443b0c9a20f2b8f882af285dfa2adf309366a78fdba60331894a
+      --broker-carteira 0x1168C969894FedF9fE66a1F177634fd076a1787C
+      --ledger-url http://127.0.0.1:8548
+      --broker broker-4
+      --manual
+    environment: { <<: *common }
+    network_mode: "host"
+    depends_on: [besu-broker-4, broker-4]
+    stdin_open: true
+    tty: true
+
+
+  drone-001:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-001
+    command: "python drone.py --id drone-001 --porta 8001"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-002:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-002
+    command: "python drone.py --id drone-002 --porta 8002"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-003:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-003
+    command: "python drone.py --id drone-003 --porta 8003"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-004:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-004
+    command: "python drone.py --id drone-004 --porta 8004"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-005:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-005
+    command: "python drone.py --id drone-005 --porta 8005"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-006:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-006
+    command: "python drone.py --id drone-006 --porta 8006"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-007:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-007
+    command: "python drone.py --id drone-007 --porta 8007"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+  drone-008:
+    build: { context: ./drone, dockerfile: Dockerfile }
+    image: drones/drone:latest
+    container_name: drone-008
+    command: "python drone.py --id drone-008 --porta 8008"
+    environment: { <<: *common }
+    network_mode: "host"
+    restart: unless-stopped
+    tty: true
+
+volumes:
+  besu-data-1:
+  besu-data-2:
+  besu-data-3:
+  besu-data-4:
